@@ -1,0 +1,89 @@
+import 'package:ecommerce/core/theam/app_colors.dart';
+import 'package:flutter/material.dart';
+
+class CustomTextField extends StatefulWidget {
+  const CustomTextField(
+      {super.key,
+      required this.label,
+      this.borderRadius,
+      this.focusColor,
+      required this.hintText,
+      this.obscureText,
+      this.prefixIcon,
+      this.keyboardType,
+      this.textInputAction,
+      this.controller,
+      this.validator,
+      this.maxLength,
+      this.onChanged,
+      this.readOnly = false});
+  final String label;
+  final double? borderRadius;
+  final Color? focusColor;
+  final String hintText;
+  final bool? obscureText;
+  final TextInputAction? textInputAction;
+  final Widget? prefixIcon;
+  final TextInputType? keyboardType;
+  final TextEditingController? controller;
+  final String? Function(String?)? validator;
+  final void Function(String)? onChanged;
+  final int? maxLength;
+  final bool readOnly;
+  @override
+  State<CustomTextField> createState() => _CustomTextFieldState();
+}
+
+class _CustomTextFieldState extends State<CustomTextField> {
+  bool obscureText = false;
+  @override
+  void initState() {
+    super.initState();
+    obscureText = widget.obscureText ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      readOnly: widget.readOnly,
+      validator: widget.validator,
+      onChanged: widget.onChanged,
+      textInputAction: widget.textInputAction,
+      controller: widget.controller,
+      keyboardType: widget.keyboardType ?? TextInputType.text,
+      obscureText: obscureText,
+      maxLength: widget.maxLength,
+      decoration: InputDecoration(
+        suffixIcon: widget.obscureText == true
+            ? GestureDetector(
+                onTap: () {
+                  obscureText = !obscureText;
+                  setState(() {});
+                },
+                child: Icon(
+                  obscureText ? Icons.visibility_off : Icons.remove_red_eye,
+                  color: Colors.grey,
+                ),
+              )
+            : null,
+        prefixIcon: widget.prefixIcon,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(widget.borderRadius ?? 50),
+          borderSide: BorderSide(color: AppColors.black),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(widget.borderRadius ?? 50),
+          borderSide: BorderSide(color: Colors.grey.shade500),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(widget.borderRadius ?? 50),
+          borderSide: BorderSide(color: widget.focusColor ?? Colors.black),
+        ),
+        hintText: widget.hintText,
+        labelText: widget.label,
+      ),
+    );
+  }
+}

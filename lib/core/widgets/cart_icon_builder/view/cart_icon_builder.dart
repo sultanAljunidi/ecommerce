@@ -1,0 +1,90 @@
+import 'package:ecommerce/core/widgets/cart_icon_builder/view_model/cart_icon_builder_cubit.dart';
+import 'package:ecommerce/core/widgets/cart_icon_builder/view_model/states.dart';
+import 'package:ecommerce/featchers/cart/view/cart_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class CartIconBuilder extends StatelessWidget {
+  const CartIconBuilder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        BlocBuilder<CartIconBuilderCubit, CartIconBuilderStates>(
+          builder: (context, state) {
+            if (state is CartIconBuilderLoading) {
+              return Padding(
+                padding: const EdgeInsets.all(4),
+                child: SizedBox(
+                  height: 10,
+                  width: 10,
+                  child: CircularProgressIndicator(
+                    color: Colors.black,
+                  ),
+                ),
+              );
+            } else if (state is CartIconBuilderSucess) {
+              return Stack(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<CartIconBuilderCubit>(),
+                            child: const CartView(),
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(100)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Stack(
+                          children: [
+                            Icon(
+                              Icons.shopping_cart_outlined,
+                              color: Colors.black,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    height: 20,
+                    width: 18,
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        state.count.toString(),
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            } else if (state is CartIconBuilderError) {
+              return GestureDetector(
+                  onTap: () => context.read<CartIconBuilderCubit>().getCount(),
+                  child: Icon(Icons.replay));
+            } else {
+              return SizedBox.shrink();
+            }
+          },
+        ),
+      ],
+    );
+  }
+}
